@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Job Applications – Resume Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- TailwindCSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-900">
+<div class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+    <div>
+      <h1 class="text-lg font-semibold">Resume Dashboard</h1>
+      <span class="text-xs text-slate-300">Job Applications · Index</span>
+    </div>
+    <span id="total-count-badge"
+          class="inline-flex items-center rounded-full bg-indigo-100 px-3 py-1 text-xs font-medium text-indigo-700">
+      0 resumes
+    </span>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-1 px-4 md:px-6 py-6">
+    <section class="max-w-6xl mx-auto bg-white rounded-xl shadow-md shadow-slate-200 p-4 md:p-6">
+      <!-- Card header -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base md:text-lg font-semibold text-slate-800">All Job Applications</h2>
+          <p class="text-xs md:text-sm text-slate-500">
+            Data from <code class="bg-slate-100 px-1 rounded text-[11px]">/job_applications</code> index method.
+          </p>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm border-separate border-spacing-y-2">
+          <thead>
+          <tr class="text-xs uppercase tracking-wide text-slate-500">
+            <th class="px-3 py-2 text-left">#</th>
+            <th class="px-3 py-2 text-left">Candidate</th>
+            <th class="px-3 py-2 text-left">Email</th>
+            <th class="px-3 py-2 text-left">Phone</th>
+            <th class="px-3 py-2 text-left">Applied</th>
+            <th class="px-3 py-2 text-right">Actions</th>
+          </tr>
+          </thead>
+          <tbody id="resume-table-body">
+          <!-- rows injected here -->
+          </tbody>
+        </table>
+
+        <div id="empty-state"
+             class="hidden text-center py-8 text-sm text-slate-500">
+          No job applications found.
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="mt-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs md:text-sm">
+        <span id="pagination-info" class="text-slate-500">
+          Showing 0–0 of 0
+        </span>
+
+        <div class="flex items-center gap-2 flex-wrap justify-end">
+          <button id="prev-page-btn"
+                  class="inline-flex items-center rounded-full px-3 py-1 border border-slate-200 text-slate-600 text-xs md:text-sm disabled:opacity-40 disabled:cursor-default">
+            ← Prev
+          </button>
+          <div id="page-number-buttons" class="flex items-center gap-1 flex-wrap"></div>
+          <button id="next-page-btn"
+                  class="inline-flex items-center rounded-full px-3 py-1 border border-slate-200 text-slate-600 text-xs md:text-sm disabled:opacity-40 disabled:cursor-default">
+            Next →
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // 👉 Your API endpoint, asking backend (if supported) for 50 per page
+  const API_URL = "https://test-api.kodevite.com/job_applications?per_page=50";
+
+  // State
+  let resumes = [];
+  let pagination = {
+    current_page: 1,
+    last_page: 1,
+    next_page_url: null,
+    prev_page_url: null,
+    total: 0,
+    from: 0,
+    to: 0,
+    links: []
+  };
+
+  // Elements
+  const tableBody = document.getElementById("resume-table-body");
+  const totalCountBadge = document.getElementById("total-count-badge");
+  const paginationInfo = document.getElementById("pagination-info");
+  const prevPageBtn = document.getElementById("prev-page-btn");
+  const nextPageBtn = document.getElementById("next-page-btn");
+  const pageNumberButtons = document.getElementById("page-number-buttons");
+  const emptyState = document.getElementById("empty-state");
+
+  const apiBase = new URL("https://test-api.kodevite.com");
+
+  document.addEventListener("DOMContentLoaded", () => {
+    fetchResumes(API_URL);
+    setupEvents();
+  });
+
+  function setupEvents() {
+    prevPageBtn.addEventListener("click", () => {
+      if (pagination.prev_page_url) {
+        fetchResumes(pagination.prev_page_url);
+      }
+    });
+
+    nextPageBtn.addEventListener("click", () => {
+      if (pagination.next_page_url) {
+        fetchResumes(pagination.next_page_url);
+      }
+    });
+  }
+
+  async function fetchResumes(url) {
+    try {
+      const response = await fetch(url, {
+        headers: { "Accept": "application/json" }
+      });
+
+      if (!response.ok) {
+        throw new Error("API response not OK");
+      }
+
+      const data = await response.json();
+      const all = data.all || {};
+
+      resumes = all.data || [];
+
+      pagination.current_page  = all.current_page ?? 1;
+      pagination.last_page     = all.last_page ?? 1;
+      pagination.next_page_url = all.next_page_url || null;
+      pagination.prev_page_url = all.prev_page_url || null;
+      pagination.total         = all.total ?? (resumes ? resumes.length : 0);
+      pagination.from          = all.from ?? 0;
+      pagination.to            = all.to ?? resumes.length;
+      pagination.links         = all.links || [];
+
+      updateTable();
+    } catch (error) {
+      console.error("Error fetching resumes:", error);
+      tableBody.innerHTML = "";
+      emptyState.classList.remove("hidden");
+      emptyState.textContent = "Failed to load data. Please check the API URL.";
+      totalCountBadge.textContent = "0 resumes";
+      paginationInfo.textContent = "Showing 0–0 of 0";
+    }
+  }
+
+  function safe(value) {
+    return value == null ? "" : String(value);
+  }
+
+  function fileNameFromName(value) {
+    let base = safe(value || "resume").toLowerCase().trim();
+    base = base.replace(/\s+/g, "_").replace(/[^a-z0-9_\-]/g, "");
+    if (!base) base = "resume";
+    return base;
+  }
+
+  function toAbsoluteUrl(path) {
+    if (!path) return "";
+    if (/^https?:\/\//i.test(path)) return path;
+    if (path.startsWith("/")) return apiBase.origin + path;
+    return apiBase.origin + "/" + path.replace(/^\/+/, "");
+  }
+
+  function updateTable() {
+    tableBody.innerHTML = "";
+
+    const total = pagination.total || resumes.length;
+    totalCountBadge.textContent = total + (total === 1 ? " resume" : " resumes");
+
+    if (!resumes || resumes.length === 0) {
+      emptyState.classList.remove("hidden");
+      paginationInfo.textContent = `Showing 0–0 of ${total}`;
+      prevPageBtn.disabled = !pagination.prev_page_url;
+      nextPageBtn.disabled = !pagination.next_page_url;
+      pageNumberButtons.innerHTML = "";
+      return;
+    } else {
+      emptyState.classList.add("hidden");
+    }
+
+    resumes.forEach((resume, idx) => {
+      const tr = document.createElement("tr");
+      tr.className = "bg-slate-50 hover:bg-slate-100 rounded-xl shadow-sm shadow-slate-100";
+
+      const name = resume.name || "Unknown";
+      const email = resume.email || "";
+      const phone = resume.phone || "";
+      const appliedAt = formatDate(resume.created_at);
+
+      const resumePath = resume.resume_path || "";
+      const hasResume = !!resumePath;
+
+      let openUrl = null;
+      let downloadUrl = null;
+      let actionHtml = '<span class="text-xs text-slate-400">No file</span>';
+
+      // 1) If resume_path is full URL -> open in new tab
+      // 2) Else if relative -> download as {name}.pdf
+      if (hasResume && /^https?:\/\//i.test(resumePath)) {
+        openUrl = resumePath;
+      } else if (hasResume) {
+        downloadUrl = toAbsoluteUrl(resumePath);
+      }
+
+      if (openUrl) {
+        actionHtml = `
+          <a href="${safe(openUrl)}"
+             target="_blank" rel="noopener"
+             class="inline-flex items-center rounded-full bg-indigo-600 px-3 py-1 text-xs font-medium text-white hover:bg-indigo-700">
+            View Resume
+          </a>
+        `;
+      } else if (downloadUrl) {
+        const fn = fileNameFromName(name);
+        actionHtml = `
+          <a href="${safe(downloadUrl)}"
+             download="${fn}.pdf"
+             class="inline-flex items-center rounded-full bg-indigo-600 px-3 py-1 text-xs font-medium text-white hover:bg-indigo-700">
+            View Resume
+          </a>
+        `;
+      }
+
+      tr.innerHTML = `
+        <td class="px-3 py-2 rounded-l-xl align-middle text-xs text-slate-500">
+          ${(pagination.from || 0) + idx}
+        </td>
+        <td class="px-3 py-2 align-middle text-sm font-medium text-slate-800">
+          ${safe(name)}
+        </td>
+        <td class="px-3 py-2 align-middle text-xs text-slate-600">
+          ${safe(email)}
+        </td>
+        <td class="px-3 py-2 align-middle text-xs text-slate-600">
+          ${safe(phone)}
+        </td>
+        <td class="px-3 py-2 align-middle text-xs text-slate-600">
+          ${safe(appliedAt)}
+        </td>
+        <td class="px-3 py-2 rounded-r-xl align-middle text-right">
+          ${actionHtml}
+        </td>
+      `;
+
+      tableBody.appendChild(tr);
+    });
+
+    const from = pagination.from || (resumes.length ? 1 : 0);
+    const to = pagination.to || resumes.length;
+    paginationInfo.textContent = `Showing ${from}–${to} of ${pagination.total}`;
+
+    prevPageBtn.disabled = !pagination.prev_page_url;
+    nextPageBtn.disabled = !pagination.next_page_url;
+
+    renderPageNumberButtons();
+  }
+
+  function renderPageNumberButtons() {
+    pageNumberButtons.innerHTML = "";
+
+    const links = pagination.links || [];
+    links
+      .filter(link => link.page !== null) // skip « Previous / Next »
+      .forEach(link => {
+        const btn = document.createElement("button");
+        btn.className =
+          "min-w-[32px] h-8 rounded-full border text-xs px-2 " +
+          (link.active
+            ? "border-indigo-600 bg-indigo-600 text-white"
+            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50");
+        btn.textContent = link.page;
+        btn.addEventListener("click", () => {
+          if (link.url) {
+            fetchResumes(link.url);
+          }
+        });
+        pageNumberButtons.appendChild(btn);
+      });
+  }
+
+  function formatDate(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (isNaN(date.getTime())) {
+      return value;
+    }
+    return date.toISOString().slice(0, 10); // yyyy-mm-dd
+  }
+</script>
+</body>
+</html>

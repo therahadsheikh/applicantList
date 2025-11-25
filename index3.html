@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Job Applications – Resume Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['system-ui', 'ui-sans-serif', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50:  '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        }
+      }
+    }
+  </script>
+</head>
+<body class="font-sans bg-slate-100/80 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+<div class="min-h-screen flex flex-col">
+
+  <!-- Top bar -->
+  <header
+    class="border-b border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-950/90 backdrop-blur px-4 md:px-8 py-3 md:py-4 flex items-center justify-between gap-3">
+    <div class="flex flex-col">
+      <span class="text-xs uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">ATS Bangladesh</span>
+      <h1 class="text-lg md:text-2xl font-semibold text-slate-900 dark:text-slate-50">
+        Resume Dashboard
+      </h1>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="total-count-badge"
+            class="inline-flex items-center rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 dark:bg-brand-700/20 dark:text-brand-100 border border-brand-100 dark:border-brand-700/60">
+        0 resumes
+      </span>
+      <button id="theme-toggle-btn"
+              class="inline-flex items-center gap-1 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-1.5 text-xs md:text-sm text-slate-700 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <span id="theme-toggle-icon">🌙</span>
+        <span id="theme-toggle-label">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-1 px-3 md:px-6 py-5 md:py-8">
+    <div class="max-w-6xl mx-auto">
+      <!-- Card -->
+      <section
+        class="bg-white dark:bg-slate-900 rounded-2xl shadow-[0_18px_45px_rgba(15,23,42,0.08)] dark:shadow-[0_18px_45px_rgba(0,0,0,0.7)] border border-slate-100 dark:border-slate-800/80 px-4 md:px-8 py-5 md:py-7">
+
+        <!-- Header row -->
+        <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between mb-4">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <h2 class="text-lg md:text-xl font-semibold text-slate-900 dark:text-slate-50">
+                All Job Applications
+              </h2>
+              <span
+                class="text-[10px] rounded-full px-2 py-[2px] bg-emerald-50 text-emerald-700 border border-emerald-100 dark:bg-emerald-900/40 dark:border-emerald-700/60 dark:text-emerald-100">
+                Live
+              </span>
+            </div>
+            <p class="text-[11px] md:text-xs text-slate-500 dark:text-slate-400">
+              Fetched from
+              <code class="bg-slate-100 dark:bg-slate-800 px-1 rounded text-[10px]">/job_applications</code>
+              · default <span class="font-semibold">50 applications</span> per page.
+            </p>
+          </div>
+
+          <!-- Search + Filter + Tabs + Duplicates -->
+          <div class="flex flex-col items-stretch gap-2 md:items-end md:min-w-[320px]">
+            <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
+              <div class="relative w-full sm:w-60">
+                <span
+                  class="pointer-events-none absolute inset-y-0 left-2 flex items-center text-slate-400 text-xs">🔍</span>
+                <input
+                  id="search-input"
+                  type="text"
+                  placeholder="Search name, email, phone, URL..."
+                  class="w-full pl-8 pr-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs md:text-sm bg-slate-50 dark:bg-slate-900/80 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+                />
+              </div>
+
+              <select
+                id="filter-select"
+                class="py-1.5 pl-3 pr-8 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80 text-xs md:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+                <option value="all">All applications</option>
+                <option value="file_only">Uploaded file only</option>
+                <option value="link_only">URL resume only</option>
+                <option value="draft_only">Draft only</option>
+              </select>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="pagination-info"
+                      class="px-2 py-0.5 rounded-full bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/80 text-[11px] text-slate-500 dark:text-slate-400">
+                  Showing 0–0 of 0
+                </span>
+                <label class="inline-flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 cursor-pointer">
+                  <input
+                    id="duplicates-toggle"
+                    type="checkbox"
+                    class="h-3.5 w-3.5 rounded border-slate-300 dark:border-slate-600 text-brand-600 focus:ring-brand-500"
+                  />
+                  <span>Remove duplicates (all pages)</span>
+                </label>
+              </div>
+
+              <!-- Tabs -->
+              <div class="inline-flex rounded-full bg-slate-100 dark:bg-slate-800 p-1 text-[11px]">
+                <button id="tab-dashboard"
+                        class="px-3 py-1 rounded-full font-medium text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-900 shadow-sm">
+                  Card view
+                </button>
+                <button id="tab-excel"
+                        class="px-3 py-1 rounded-full font-medium text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-50">
+                  Excel view
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Views -->
+        <div class="mt-2">
+          <!-- Dashboard / card view -->
+          <div id="dashboard-view">
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-sm border-separate border-spacing-y-3">
+                <thead>
+                <tr class="text-[10px] md:text-xs uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
+                  <th class="px-4 py-1 text-left">#</th>
+                  <th class="px-4 py-1 text-left">Candidate</th>
+                  <th class="px-4 py-1 text-left hidden md:table-cell">Email</th>
+                  <th class="px-4 py-1 text-left hidden md:table-cell">Phone</th>
+                  <th class="px-4 py-1 text-left">Links</th>
+                  <th class="px-4 py-1 text-left">Applied</th>
+                  <th class="px-4 py-1 text-right">Actions</th>
+                </tr>
+                </thead>
+                <tbody id="resume-table-body">
+                <!-- rows injected here -->
+                </tbody>
+              </table>
+
+              <div id="empty-state"
+                   class="hidden text-center py-10 text-sm text-slate-500 dark:text-slate-400">
+                No job applications found. Try changing the filter or search term.
+              </div>
+            </div>
+          </div>
+
+          <!-- Excel view -->
+          <div id="excel-view" class="hidden">
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs md:text-sm border border-slate-200 dark:border-slate-800">
+                <thead class="bg-slate-100 dark:bg-slate-800">
+                <tr>
+                  <th class="px-3 py-2 border-b border-slate-200 dark:border-slate-700 text-left">#</th>
+                  <th class="px-3 py-2 border-b border-slate-200 dark:border-slate-700 text-left">Name</th>
+                  <th class="px-3 py-2 border-b border-slate-200 dark:border-slate-700 text-left">Phone</th>
+                  <th class="px-3 py-2 border-b border-slate-200 dark:border-slate-700 text-left">Email</th>
+                  <th class="px-3 py-2 border-b border-slate-200 dark:border-slate-700 text-left">GitHub</th>
+                  <th class="px-3 py-2 border-b border-slate-200 dark:border-slate-700 text-left">LinkedIn</th>
+                  <th class="px-3 py-2 border-b border-slate-200 dark:border-slate-700 text-left">Applied</th>
+                  <th class="px-3 py-2 border-b border-slate-200 dark:border-slate-700 text-left">Resume</th>
+                </tr>
+                </thead>
+                <tbody id="excel-table-body">
+                <!-- excel-like rows injected here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pagination + page size + export / drive -->
+        <div
+          class="mt-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs md:text-sm">
+
+          <div class="flex items-center gap-3 flex-wrap">
+            <div class="text-slate-500 dark:text-slate-400">
+              <span id="page-summary"
+                    class="px-2 py-0.5 rounded-full bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
+                Page 1 of 1
+              </span>
+            </div>
+
+            <button
+              id="download-excel-btn"
+              class="inline-flex items-center gap-1 rounded-full bg-brand-600 text-white px-3 py-1 shadow-sm hover:bg-brand-700 text-xs md:text-sm opacity-50 cursor-not-allowed"
+              disabled>
+              ⬇ Download Excel (dedup)
+            </button>
+
+            <button
+              id="upload-drive-btn"
+              class="inline-flex items-center gap-1 rounded-full bg-slate-900 text-white px-3 py-1 shadow-sm hover:bg-slate-800 text-xs md:text-sm">
+              ☁ Upload to Drive
+            </button>
+
+            <div class="flex items-center gap-1 text-slate-500 dark:text-slate-400">
+              <span>Rows / page:</span>
+              <select id="page-size-select"
+                      class="py-1 pl-2 pr-6 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[11px] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-brand-500">
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap justify-end">
+            <button id="prev-page-btn"
+                    class="inline-flex items-center gap-1 rounded-full px-3 py-1 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 text-xs md:text-sm disabled:opacity-40 disabled:cursor-default bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+              ← Previous
+            </button>
+            <div id="page-number-buttons" class="flex items-center gap-1 flex-wrap"></div>
+            <button id="next-page-btn"
+                    class="inline-flex items-center gap-1 rounded-full px-3 py-1 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 text-xs md:text-sm disabled:opacity-40 disabled:cursor-default bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+              Next →
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Preview Modal -->
+<div id="preview-overlay"
+     class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-4xl w-[95%] h-[80vh] flex flex-col border border-slate-200 dark:border-slate-700">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+      <div>
+        <p id="preview-title" class="text-sm font-semibold text-slate-900 dark:text-slate-50">
+          Resume preview
+        </p>
+        <p id="preview-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400">
+          Loading…
+        </p>
+      </div>
+      <button id="preview-close-btn"
+              class="rounded-full w-8 h-8 inline-flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800">
+        ✕
+      </button>
+    </div>
+    <div class="flex-1 bg-slate-50 dark:bg-slate-950">
+      <iframe id="preview-frame" class="w-full h-full border-0"></iframe>
+    </div>
+    <div class="flex items-center justify-between px-4 py-3 border-t border-slate-100 dark:border-slate-800 text-[11px]">
+      <p class="text-slate-500 dark:text-slate-400">
+        Some sites may block embedding. If preview fails, open in a new tab.
+      </p>
+      <div class="flex gap-2">
+        <button id="preview-open-tab-btn"
+                class="inline-flex items-center rounded-full border border-slate-300 dark:border-slate-600 px-3 py-1 text-[11px] text-slate-700 dark:text-slate-100 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800">
+          Open in new tab
+        </button>
+        <button id="preview-close-btn-bottom"
+                class="inline-flex items-center rounded-full bg-slate-900 text-white px-3 py-1 text-[11px] hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // === CONFIG ===
+  const BASE_API_URL = "https://test-api.kodevite.com/job_applications";
+
+  // dynamic per-page value (default 50)
+  let perPage = 50;
+
+  function buildApiUrl(page) {
+    const url = new URL(BASE_API_URL);
+    url.searchParams.set("page", page);
+    url.searchParams.set("per_page", perPage);
+    return url.toString();
+  }
+
+  const apiBase = new URL(BASE_API_URL);
+
+  // === STATE ===
+  let mode = "server"; // 'server' or 'dedup'
+  let hideDuplicates = false;
+
+  let serverPageResumes = [];     // data from current API page
+  let dedupGlobalResumes = null;  // unique resumes across ALL pages
+  let allPagesCache = null;       // raw data from all pages
+
+  let filteredAllResumes = [];    // filtered over base dataset (dedup or current page)
+  let filteredResumes = [];       // filtered + paginated for current visible page
+
+  let pagination = {
+    current_page: 1,
+    last_page: 1,
+    total: 0,
+    from: 0,
+    to: 0
+  };
+
+  let currentPreviewUrl = null;
+
+  // === ELEMENTS ===
+  const tableBody = document.getElementById("resume-table-body");
+  const excelTableBody = document.getElementById("excel-table-body");
+  const totalCountBadge = document.getElementById("total-count-badge");
+  const paginationInfo = document.getElementById("pagination-info");
+  const pageSummary = document.getElementById("page-summary");
+  const prevPageBtn = document.getElementById("prev-page-btn");
+  const nextPageBtn = document.getElementById("next-page-btn");
+  const pageNumberButtons = document.getElementById("page-number-buttons");
+  const emptyState = document.getElementById("empty-state");
+  const searchInput = document.getElementById("search-input");
+  const filterSelect = document.getElementById("filter-select");
+  const pageSizeSelect = document.getElementById("page-size-select");
+  const themeToggleBtn = document.getElementById("theme-toggle-btn");
+  const themeToggleIcon = document.getElementById("theme-toggle-icon");
+  const themeToggleLabel = document.getElementById("theme-toggle-label");
+  const duplicatesToggle = document.getElementById("duplicates-toggle");
+  const downloadExcelBtn = document.getElementById("download-excel-btn");
+  const uploadDriveBtn = document.getElementById("upload-drive-btn");
+
+  const dashboardView = document.getElementById("dashboard-view");
+  const excelView = document.getElementById("excel-view");
+  const tabDashboard = document.getElementById("tab-dashboard");
+  const tabExcel = document.getElementById("tab-excel");
+
+  const previewOverlay = document.getElementById("preview-overlay");
+  const previewFrame = document.getElementById("preview-frame");
+  const previewTitle = document.getElementById("preview-title");
+  const previewSubtitle = document.getElementById("preview-subtitle");
+  const previewOpenTabBtn = document.getElementById("preview-open-tab-btn");
+  const previewCloseBtn = document.getElementById("preview-close-btn");
+  const previewCloseBtnBottom = document.getElementById("preview-close-btn-bottom");
+
+  // === THEME / DARK MODE ===
+  function applyTheme(theme) {
+    const root = document.documentElement;
+    if (theme === "dark") {
+      root.classList.add("dark");
+      themeToggleIcon.textContent = "☀️";
+      themeToggleLabel.textContent = "Light";
+    } else {
+      root.classList.remove("dark");
+      themeToggleIcon.textContent = "🌙";
+      themeToggleLabel.textContent = "Dark";
+    }
+  }
+
+  function initTheme() {
+    const stored = localStorage.getItem("theme");
+    let theme = "light";
+    if (stored === "dark" || stored === "light") {
+      theme = stored;
+    } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      theme = "dark";
+    }
+    applyTheme(theme);
+  }
+
+  themeToggleBtn.addEventListener("click", () => {
+    const isDark = document.documentElement.classList.contains("dark");
+    const nextTheme = isDark ? "light" : "dark";
+    applyTheme(nextTheme);
+    localStorage.setItem("theme", nextTheme);
+  });
+
+  // === INIT ===
+  document.addEventListener("DOMContentLoaded", () => {
+    initTheme();
+    pageSizeSelect.value = String(perPage);
+    updateDownloadButtonState();
+    fetchResumes(1);
+    setupEvents();
+  });
+
+  function setupEvents() {
+    prevPageBtn.addEventListener("click", () => {
+      if (pagination.current_page > 1) {
+        if (mode === "dedup") {
+          pagination.current_page--;
+          applyFiltersAndSearch();
+          renderTable();
+        } else {
+          fetchResumes(pagination.current_page - 1);
+        }
+      }
+    });
+
+    nextPageBtn.addEventListener("click", () => {
+      if (pagination.current_page < pagination.last_page) {
+        if (mode === "dedup") {
+          pagination.current_page++;
+          applyFiltersAndSearch();
+          renderTable();
+        } else {
+          fetchResumes(pagination.current_page + 1);
+        }
+      }
+    });
+
+    searchInput.addEventListener("input", () => {
+      applyFiltersAndSearch();
+      renderTable();
+    });
+
+    filterSelect.addEventListener("change", () => {
+      applyFiltersAndSearch();
+      renderTable();
+    });
+
+    pageSizeSelect.addEventListener("change", () => {
+      const v = parseInt(pageSizeSelect.value, 10);
+      perPage = isNaN(v) ? 50 : v;
+      if (mode === "dedup") {
+        // just recompute pagination over dedup dataset
+        pagination.current_page = 1;
+        applyFiltersAndSearch();
+        renderTable();
+      } else {
+        fetchResumes(1);
+      }
+    });
+
+    if (duplicatesToggle) {
+      duplicatesToggle.addEventListener("change", async () => {
+        hideDuplicates = duplicatesToggle.checked;
+        updateDownloadButtonState();
+        if (hideDuplicates) {
+          await enterDedupMode();
+        } else {
+          exitDedupMode();
+        }
+      });
+    }
+
+    if (downloadExcelBtn) {
+      downloadExcelBtn.addEventListener("click", () => {
+        downloadAllDataAsCsv();
+      });
+    }
+
+    if (uploadDriveBtn) {
+      uploadDriveBtn.addEventListener("click", () => {
+        // This is a stub. Real Google Drive upload needs OAuth / service account on backend.
+        alert(
+          "Google Drive upload is wired as a stub.\n\n" +
+          "- Use a service account or OAuth client in your backend.\n" +
+          "- Do NOT paste your raw Google username/password into this file.\n" +
+          "Check the GOOGLE_DRIVE_CONFIG + uploadResumesToGoogleDrive() in the code."
+        );
+      });
+    }
+
+    // Tabs
+    tabDashboard.addEventListener("click", () => {
+      tabDashboard.classList.add("bg-white", "dark:bg-slate-900", "text-slate-800", "dark:text-slate-100", "shadow-sm");
+      tabDashboard.classList.remove("text-slate-500", "dark:text-slate-300");
+      tabExcel.classList.remove("bg-white", "dark:bg-slate-900", "shadow-sm");
+      tabExcel.classList.add("text-slate-500", "dark:text-slate-300");
+      dashboardView.classList.remove("hidden");
+      excelView.classList.add("hidden");
+    });
+
+    tabExcel.addEventListener("click", () => {
+      tabExcel.classList.add("bg-white", "dark:bg-slate-900", "text-slate-800", "dark:text-slate-100", "shadow-sm");
+      tabExcel.classList.remove("text-slate-500", "dark:text-slate-300");
+      tabDashboard.classList.remove("bg-white", "dark:bg-slate-900", "shadow-sm");
+      tabDashboard.classList.add("text-slate-500", "dark:text-slate-300");
+      dashboardView.classList.add("hidden");
+      excelView.classList.remove("hidden");
+    });
+
+    // Modal close
+    function closePreviewModal() {
+      previewOverlay.classList.add("hidden");
+      previewFrame.src = "";
+      currentPreviewUrl = null;
+    }
+
+    previewCloseBtn.addEventListener("click", closePreviewModal);
+    previewCloseBtnBottom.addEventListener("click", closePreviewModal);
+    previewOverlay.addEventListener("click", (e) => {
+      if (e.target === previewOverlay) closePreviewModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !previewOverlay.classList.contains("hidden")) {
+        closePreviewModal();
+      }
+    });
+
+    previewOpenTabBtn.addEventListener("click", () => {
+      if (currentPreviewUrl) {
+        window.open(currentPreviewUrl, "_blank");
+      }
+    });
+  }
+
+  function updateDownloadButtonState() {
+    if (!downloadExcelBtn) return;
+    if (hideDuplicates) {
+      downloadExcelBtn.disabled = false;
+      downloadExcelBtn.classList.remove("opacity-50", "cursor-not-allowed");
+    } else {
+      downloadExcelBtn.disabled = true;
+      downloadExcelBtn.classList.add("opacity-50", "cursor-not-allowed");
+    }
+  }
+
+  async function fetchResumes(page) {
+    try {
+      mode = "server"; // back to server-side pagination
+      const url = buildApiUrl(page);
+      const response = await fetch(url, {
+        headers: { "Accept": "application/json" }
+      });
+
+      if (!response.ok) {
+        throw new Error("API response not OK");
+      }
+
+      const data = await response.json();
+      const all = data.all || {};
+
+      serverPageResumes = all.data || [];
+
+      pagination.current_page = all.current_page ?? page;
+      pagination.last_page    = all.last_page ?? page;
+      pagination.total        = all.total ?? (serverPageResumes ? serverPageResumes.length : 0);
+
+      const metaPerPage = all.per_page ?? perPage;
+      if (all.from != null) {
+        pagination.from = all.from;
+      } else {
+        pagination.from = ((pagination.current_page - 1) * metaPerPage) + 1;
+      }
+      if (all.to != null) {
+        pagination.to = all.to;
+      } else {
+        pagination.to = pagination.from + serverPageResumes.length - 1;
+      }
+
+      applyFiltersAndSearch();
+      renderTable();
+    } catch (error) {
+      console.error("Error fetching resumes:", error);
+      tableBody.innerHTML = "";
+      excelTableBody.innerHTML = "";
+      emptyState.classList.remove("hidden");
+      emptyState.textContent = "Failed to load data. Please check the API URL.";
+      totalCountBadge.textContent = "0 resumes";
+      paginationInfo.textContent = "Showing 0–0 of 0";
+      pageSummary.textContent = "Page 0 of 0";
+      prevPageBtn.disabled = true;
+      nextPageBtn.disabled = true;
+      pageNumberButtons.innerHTML = "";
+    }
+  }
+
+  // === FETCH ALL PAGES FOR DEDUP / EXPORT ===
+  async function fetchAllPagesData() {
+    if (allPagesCache) return allPagesCache;
+
+    const rows = [];
+    let page = 1;
+    let lastPage = 1;
+
+    do {
+      const url = new URL(BASE_API_URL);
+      url.searchParams.set("page", page);
+      url.searchParams.set("per_page", 200); // ask for large chunk
+      const res = await fetch(url.toString(), { headers: { "Accept": "application/json" } });
+      if (!res.ok) throw new Error("Failed to fetch page " + page);
+      const json = await res.json();
+      const all = json.all || {};
+      const data = all.data || [];
+      rows.push(...data);
+      lastPage = all.last_page || page;
+      page++;
+    } while (page <= lastPage);
+
+    allPagesCache = rows;
+    return rows;
+  }
+
+  async function enterDedupMode() {
+    mode = "dedup";
+    const allRows = await fetchAllPagesData();
+    dedupGlobalResumes = removeDuplicatesByKey(
+      allRows,
+      (r) => {
+        const email = safe(r.email).toLowerCase();
+        const phone = safe(r.phone).toLowerCase();
+        return email || phone || null;
+      }
+    );
+    pagination.current_page = 1;
+    applyFiltersAndSearch();
+    renderTable();
+  }
+
+  function exitDedupMode() {
+    mode = "server";
+    // serverPageResumes still has last page fetched
+    applyFiltersAndSearch();
+    renderTable();
+  }
+
+  // === HELPERS ===
+  function safe(value) {
+    return value == null ? "" : String(value);
+  }
+
+  function initialsFromName(name) {
+    const parts = safe(name).split(" ").filter(Boolean);
+    if (!parts.length) return "?";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function fileNameFromName(value) {
+    let base = safe(value || "resume").toLowerCase().trim();
+    base = base.replace(/\s+/g, "_").replace(/[^a-z0-9_\-]/g, "");
+    if (!base) base = "resume";
+    return base;
+  }
+
+  function toAbsoluteUrl(path) {
+    if (!path) return "";
+    if (/^https?:\/\//i.test(path)) return path;
+    if (path.startsWith("/")) return apiBase.origin + path;
+    return apiBase.origin + "/" + path.replace(/^\/+/, "");
+  }
+
+  function isDraft(resume) {
+    const v = resume.is_draft;
+    return v === 1 || v === "1" || v === true || v === "true";
+  }
+
+  // classify resume: url/file/pdf/word/none
+  function classifyResume(resume) {
+    const raw = safe(resume.resume_path);
+    if (!raw) {
+      return { kind: "none", label: "No resume", isUrl: false, absoluteUrl: "" };
+    }
+    const isUrl = /^https?:\/\//i.test(raw);
+    const absoluteUrl = isUrl ? raw : toAbsoluteUrl(raw);
+    const clean = absoluteUrl.split("#")[0].split("?")[0].toLowerCase();
+    const m = clean.match(/\.([a-z0-9]+)$/);
+    const ext = m ? m[1] : null;
+
+    let kind = "file";
+    let label = "File";
+
+    if (!ext && isUrl) {
+      kind = "link";
+      label = "Link";
+    } else if (ext === "pdf") {
+      kind = "pdf";
+      label = "PDF";
+    } else if (ext === "doc" || ext === "docx") {
+      kind = "word";
+      label = "Word";
+    } else if (isUrl) {
+      kind = "link";
+      label = "Link";
+    }
+
+    return { kind, label, isUrl, absoluteUrl };
+  }
+
+  // Show only: "X days Y hours ago"
+  function timeAgoDetailed(fromValue) {
+    if (!fromValue) return "";
+    const fromDate = new Date(fromValue);
+    if (isNaN(fromDate.getTime())) return "";
+
+    const now = new Date();
+    let diffMs = now - fromDate;
+    if (diffMs < 0) diffMs = 0;
+
+    const hourMs = 1000 * 60 * 60;
+    const dayMs = hourMs * 24;
+
+    const days = Math.floor(diffMs / dayMs);
+    diffMs -= days * dayMs;
+    const hours = Math.floor(diffMs / hourMs);
+
+    if (days === 0 && hours === 0) return "Just now";
+    if (days === 0) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+    if (hours === 0) return `${days} day${days === 1 ? "" : "s"} ago`;
+    return `${days} day${days === 1 ? "" : "s"} ${hours} hour${hours === 1 ? "" : "s"} ago`;
+  }
+
+  function removeDuplicatesByKey(arr, keyFn) {
+    const seen = new Set();
+    const result = [];
+    for (const item of arr) {
+      const key = keyFn(item);
+      if (!key) {
+        result.push(item);
+        continue;
+      }
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push(item);
+    }
+    return result;
+  }
+
+  // === FILTER & SEARCH ===
+  function applyFiltersAndSearch() {
+    const term = searchInput.value.toLowerCase().trim();
+    const filter = filterSelect.value;
+
+    // base dataset depending on mode
+    const source = mode === "dedup"
+      ? (dedupGlobalResumes || [])
+      : (serverPageResumes || []);
+
+    let tmp = source.filter((r) => {
+      const meta = classifyResume(r);
+
+      if (filter === "file_only" && (meta.kind === "link" || meta.kind === "none")) return false;
+      if (filter === "link_only" && meta.kind !== "link") return false;
+      if (filter === "draft_only" && !isDraft(r)) return false;
+
+      if (!term) return true;
+
+      const valuesToSearch = [
+        r.name,
+        r.email,
+        r.phone,
+        r.portfolio_url,
+        r.linkedin_url,
+        r.github_url,
+        r.resume_path,
+      ].map(safe);
+
+      return valuesToSearch.some((v) => v.toLowerCase().includes(term));
+    });
+
+    filteredAllResumes = tmp;
+
+    if (mode === "dedup") {
+      const total = filteredAllResumes.length;
+      pagination.total = total;
+      pagination.last_page = Math.max(1, Math.ceil(total / perPage));
+      if (pagination.current_page > pagination.last_page) {
+        pagination.current_page = pagination.last_page;
+      }
+      const startIndex = (pagination.current_page - 1) * perPage;
+      const endIndex = startIndex + perPage;
+      filteredResumes = filteredAllResumes.slice(startIndex, endIndex);
+      pagination.from = total === 0 ? 0 : startIndex + 1;
+      pagination.to = total === 0 ? 0 : Math.min(endIndex, total);
+    } else {
+      filteredResumes = filteredAllResumes;
+      // pagination.from / to / total already set from backend
+    }
+  }
+
+  // === MODAL OPEN ===
+  function openPreviewModal(name, typeLabel, url, kind) {
+    previewTitle.textContent = name || "Resume preview";
+    previewSubtitle.textContent = `${typeLabel} resume • inline preview`;
+    currentPreviewUrl = url || null;
+
+    let embedUrl = url;
+    if (kind === "word" && url) {
+      const encoded = encodeURIComponent(url);
+      embedUrl = "https://view.officeapps.live.com/op/embed.aspx?src=" + encoded;
+    }
+
+    previewFrame.src = embedUrl || "about:blank";
+    previewOverlay.classList.remove("hidden");
+  }
+
+  // === DOWNLOAD WHOLE DATA AS CSV (EXCEL-FRIENDLY) ===
+  async function downloadAllDataAsCsv() {
+    try {
+      if (!hideDuplicates || mode !== "dedup") {
+        alert("Turn ON 'Remove duplicates (all pages)' to download Excel.");
+        return;
+      }
+
+      if (!dedupGlobalResumes) {
+        const allRows = await fetchAllPagesData();
+        dedupGlobalResumes = removeDuplicatesByKey(
+          allRows,
+          (r) => {
+            const email = safe(r.email).toLowerCase();
+            const phone = safe(r.phone).toLowerCase();
+            return email || phone || null;
+          }
+        );
+      }
+
+      const allRows = dedupGlobalResumes || [];
+      if (!allRows.length) {
+        alert("No data to export.");
+        return;
+      }
+
+      const headers = [
+        "ID",
+        "Name",
+        "Email",
+        "Phone",
+        "Portfolio URL",
+        "GitHub URL",
+        "LinkedIn URL",
+        "Resume Path",
+        "Cover Letter",
+        "Is Draft",
+        "Created At"
+      ];
+
+      const escapeCsv = (value) => {
+        if (value == null) return "";
+        const s = String(value).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+        if (/[",\n]/.test(s)) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      };
+
+      const rows = [headers.join(",")];
+
+      allRows.forEach((r) => {
+        rows.push([
+          r.id,
+          r.name,
+          r.email,
+          r.phone,
+          r.portfolio_url,
+          r.github_url,
+          r.linkedin_url,
+          r.resume_path,
+          r.cover_letter,
+          r.is_draft,
+          r.created_at
+        ].map(escapeCsv).join(","));
+      });
+
+      const csvContent = rows.join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "job_applications_dedup.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("CSV download error:", err);
+      alert("Failed to download Excel/CSV data.");
+    }
+  }
+
+  // === RENDER EXCEL TABLE ===
+  function renderExcelTable() {
+    excelTableBody.innerHTML = "";
+
+    if (!filteredResumes || filteredResumes.length === 0) {
+      return;
+    }
+
+    filteredResumes.forEach((resume, idx) => {
+      const tr = document.createElement("tr");
+      tr.className = "odd:bg-white even:bg-slate-50 dark:odd:bg-slate-900 dark:even:bg-slate-950";
+
+      const rowNumber = (pagination.from || 1) + idx;
+
+      const meta = classifyResume(resume);
+      const appliedAgo = timeAgoDetailed(resume.created_at);
+
+      const resumeCell = (() => {
+        if (meta.kind === "none") return "—";
+        const label = meta.label || "Open";
+        const url = meta.absoluteUrl;
+        return `<a href="${safe(url)}" target="_blank" rel="noopener"
+                  class="underline text-blue-600 dark:text-blue-300 text-[11px]">
+                  ${label}
+                </a>`;
+      })();
+
+      const githubUrl = safe(resume.github_url);
+      const linkedinUrl = safe(resume.linkedin_url);
+
+      tr.innerHTML = `
+        <td class="px-3 py-2 border-b border-slate-200 dark:border-slate-800 text-[11px]">${rowNumber}</td>
+        <td class="px-3 py-2 border-b border-slate-200 dark:border-slate-800 text-[11px]">${safe(resume.name)}</td>
+        <td class="px-3 py-2 border-b border-slate-200 dark:border-slate-800 text-[11px]">${safe(resume.phone)}</td>
+        <td class="px-3 py-2 border-b border-slate-200 dark:border-slate-800 text-[11px]">${safe(resume.email)}</td>
+        <td class="px-3 py-2 border-b border-slate-200 dark:border-slate-800 text-[11px]">
+          ${githubUrl
+            ? `<a href="${githubUrl}" target="_blank" rel="noopener" class="underline text-blue-600 dark:text-blue-300">GitHub</a>`
+            : "—"}
+        </td>
+        <td class="px-3 py-2 border-b border-slate-200 dark:border-slate-800 text-[11px]">
+          ${linkedinUrl
+            ? `<a href="${linkedinUrl}" target="_blank" rel="noopener" class="underline text-blue-600 dark:text-blue-300">LinkedIn</a>`
+            : "—"}
+        </td>
+        <td class="px-3 py-2 border-b border-slate-200 dark:border-slate-800 text-[11px]">
+          ${appliedAgo || "—"}
+        </td>
+        <td class="px-3 py-2 border-b border-slate-200 dark:border-slate-800 text-[11px]">
+          ${resumeCell}
+        </td>
+      `;
+
+      excelTableBody.appendChild(tr);
+    });
+  }
+
+  // === RENDER CARD TABLE ===
+  function renderTable() {
+    tableBody.innerHTML = "";
+
+    const underlyingTotal = mode === "dedup"
+      ? (dedupGlobalResumes ? dedupGlobalResumes.length : 0)
+      : (pagination.total || serverPageResumes.length);
+
+    const filteredTotal = filteredAllResumes.length;
+    const visibleCount = filteredResumes.length;
+
+    totalCountBadge.textContent =
+      underlyingTotal + (underlyingTotal === 1 ? " resume" : " resumes");
+
+    if (!filteredResumes || filteredResumes.length === 0) {
+      emptyState.classList.remove("hidden");
+      paginationInfo.textContent =
+        `Showing 0–0 of ${filteredTotal} (from ${underlyingTotal})`;
+      pageSummary.textContent =
+        `Page ${pagination.current_page} of ${pagination.last_page}`;
+      prevPageBtn.disabled = pagination.current_page <= 1;
+      nextPageBtn.disabled = pagination.current_page >= pagination.last_page;
+      renderPageNumberButtons();
+      renderExcelTable(); // keep excel view synced too
+      return;
+    } else {
+      emptyState.classList.add("hidden");
+    }
+
+    filteredResumes.forEach((resume, idx) => {
+      const tr = document.createElement("tr");
+      tr.className = "bg-slate-50/90 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-2xl shadow-sm shadow-slate-100/80 dark:shadow-black/40 transition";
+
+      const rowNumber = (pagination.from || 1) + idx;
+
+      const name = resume.name || "Unknown candidate";
+      const email = resume.email || "";
+      const phone = resume.phone || "";
+      const createdAt = resume.created_at;
+      const appliedAgo = timeAgoDetailed(createdAt);
+
+      const meta = classifyResume(resume);
+      const hasResume = meta.kind !== "none";
+
+      const portfolioUrl = safe(resume.portfolio_url);
+      const linkedinUrl  = safe(resume.linkedin_url);
+      const githubUrl    = safe(resume.github_url);
+
+      // status chip
+      const draft = isDraft(resume);
+      const statusChip = draft
+        ? `<span class="ml-2 inline-flex items-center rounded-full bg-amber-50 dark:bg-amber-900/40 border border-amber-100 dark:border-amber-700/70 px-2 py-[2px] text-[10px] font-medium text-amber-700 dark:text-amber-100">Draft</span>`
+        : `<span class="ml-2 inline-flex items-center rounded-full bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-100 dark:border-emerald-700/70 px-2 py-[2px] text-[10px] font-medium text-emerald-700 dark:text-emerald-100">Submitted</span>`;
+
+      const resumeTypeTag = hasResume
+        ? `<span class="inline-flex items-center rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-[2px] text-[10px] font-medium text-slate-700 dark:text-slate-100">${meta.label} resume</span>`
+        : "";
+
+      // CTAs: View + Download
+      let viewHtml = '<span class="text-[11px] text-slate-400 dark:text-slate-500">No file</span>';
+      let downloadHtml = '';
+
+      if (hasResume) {
+        const tooltipText =
+          meta.kind === "link"
+            ? "Open linked resume URL"
+            : meta.kind === "word"
+            ? "Open Word resume preview"
+            : "Open resume preview";
+
+        const viewLink = meta.absoluteUrl;
+
+        viewHtml = `
+          <div class="relative group inline-block">
+            <button type="button"
+               class="js-view-resume inline-flex items-center gap-1 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur px-3 py-1 text-[11px] font-medium text-brand-700 dark:text-brand-200 border border-brand-200 dark:border-brand-700 hover:bg-brand-50/60 hover:dark:bg-brand-700/20 shadow-sm"
+               data-url="${safe(viewLink)}"
+               data-kind="${meta.kind}"
+               data-name="${safe(name)}"
+               data-label="${meta.label}">
+              📄 <span>View</span>
+            </button>
+            <div class="pointer-events-none absolute -top-9 right-0 hidden group-hover:flex px-2 py-1 rounded-md text-[10px] bg-slate-900 text-white shadow-lg whitespace-nowrap">
+              ${tooltipText}
+            </div>
+          </div>
+        `;
+
+        const fn = fileNameFromName(name);
+        const downloadLink = meta.absoluteUrl;
+
+        downloadHtml = `
+          <a href="${safe(downloadLink)}"
+             download="${fn}.pdf"
+             class="inline-flex items-center rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-700">
+            Download
+          </a>
+        `;
+      }
+
+      const actionHtml = `
+        <div class="flex items-center justify-end gap-2">
+          ${viewHtml}
+          ${downloadHtml}
+        </div>
+      `;
+
+      // Links chips
+      const linksHtmlParts = [];
+
+      if (portfolioUrl) {
+        linksHtmlParts.push(`
+          <a href="${portfolioUrl}" target="_blank" rel="noopener"
+             class="inline-flex items-center rounded-full bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-100 dark:border-emerald-700/70 px-2 py-[3px] text-[10px] font-medium text-emerald-700 dark:text-emerald-100 hover:bg-emerald-100 dark:hover:bg-emerald-800/60">
+            🌐 Portfolio
+          </a>
+        `);
+      }
+
+      if (linkedinUrl) {
+        linksHtmlParts.push(`
+          <a href="${linkedinUrl}" target="_blank" rel="noopener"
+             class="inline-flex items-center rounded-full bg-sky-50 dark:bg-sky-900/30 border border-sky-100 dark:border-sky-700/70 px-2 py-[3px] text-[10px] font-medium text-sky-700 dark:text-sky-100 hover:bg-sky-100 dark:hover:bg-sky-800/60">
+            🔗 LinkedIn
+          </a>
+        `);
+      }
+
+      if (githubUrl) {
+        linksHtmlParts.push(`
+          <a href="${githubUrl}" target="_blank" rel="noopener"
+             class="inline-flex items-center rounded-full bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-600 px-2 py-[3px] text-[10px] font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700">
+            🐙 GitHub
+          </a>
+        `);
+      }
+
+      const linksHtml = linksHtmlParts.length
+        ? linksHtmlParts.join('<span class="inline-block w-1"></span>')
+        : '<span class="text-[11px] text-slate-400 dark:text-slate-500">—</span>';
+
+      const avatarInitials = initialsFromName(name);
+
+      const appliedHtml = appliedAgo
+        ? `<div class="flex flex-col gap-1">
+             <span>${safe(appliedAgo)}</span>
+             ${resumeTypeTag}
+           </div>`
+        : resumeTypeTag;
+
+      tr.innerHTML = `
+        <td class="px-4 py-3 rounded-l-2xl align-middle text-xs text-slate-500 dark:text-slate-400">
+          ${rowNumber}
+        </td>
+        <td class="px-4 py-3 align-middle">
+          <div class="flex items-center gap-3">
+            <div class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-700/30 dark:text-brand-100 text-xs font-semibold">
+              ${avatarInitials}
+            </div>
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-slate-900 dark:text-slate-50">
+                ${safe(name)}
+              </span>
+              <div class="mt-1 flex flex-wrap items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+                <span>${safe(email)}</span>
+                ${statusChip}
+              </div>
+            </div>
+          </div>
+        </td>
+        <td class="px-4 py-3 align-middle text-xs text-slate-600 dark:text-slate-300 hidden md:table-cell">
+          ${safe(email)}
+        </td>
+        <td class="px-4 py-3 align-middle text-xs text-slate-600 dark:text-slate-300 hidden md:table-cell">
+          ${safe(phone)}
+        </td>
+        <td class="px-4 py-3 align-middle">
+          <div class="flex flex-wrap gap-1">
+            ${linksHtml}
+          </div>
+        </td>
+        <td class="px-4 py-3 align-middle text-xs text-slate-700 dark:text-slate-200">
+          ${appliedHtml}
+        </td>
+        <td class="px-4 py-3 rounded-r-2xl align-middle text-right">
+          ${actionHtml}
+        </td>
+      `;
+
+      tableBody.appendChild(tr);
+    });
+
+    paginationInfo.textContent =
+      `Showing ${visibleCount} of ${filteredTotal} (from ${underlyingTotal})`;
+    pageSummary.textContent =
+      `Page ${pagination.current_page} of ${pagination.last_page}`;
+
+    prevPageBtn.disabled = pagination.current_page <= 1;
+    nextPageBtn.disabled = pagination.current_page >= pagination.last_page;
+
+    renderPageNumberButtons();
+    renderExcelTable();
+    attachPreviewHandlers();
+  }
+
+  function renderPageNumberButtons() {
+    pageNumberButtons.innerHTML = "";
+
+    const last = pagination.last_page || 1;
+
+    for (let page = 1; page <= last; page++) {
+      const btn = document.createElement("button");
+      const isActive = page === pagination.current_page;
+
+      btn.className =
+        "min-w-[32px] h-8 rounded-full border text-xs px-2 " +
+        (isActive
+          ? "border-brand-600 bg-brand-600 text-white"
+          : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800");
+
+      btn.textContent = page;
+      btn.addEventListener("click", () => {
+        if (isActive) return;
+        if (mode === "dedup") {
+          pagination.current_page = page;
+          applyFiltersAndSearch();
+          renderTable();
+        } else {
+          fetchResumes(page);
+        }
+      });
+
+      pageNumberButtons.appendChild(btn);
+    }
+  }
+
+  function attachPreviewHandlers() {
+    const buttons = document.querySelectorAll(".js-view-resume");
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const url = btn.getAttribute("data-url");
+        const kind = btn.getAttribute("data-kind");
+        const name = btn.getAttribute("data-name");
+        const label = btn.getAttribute("data-label");
+        openPreviewModal(name, label, url, kind);
+      });
+    });
+  }
+
+  // === GOOGLE DRIVE STUB (you'll wire this with your own backend) ===
+  const GOOGLE_DRIVE_CONFIG = {
+    // IMPORTANT:
+    // - Do NOT put your raw Google username/password here.
+    // - Use OAuth or a service account JSON on a backend service.
+    // These values are placeholders so you know where to plug in:
+    clientId: "YOUR_GOOGLE_OAUTH_CLIENT_ID",
+    apiKey: "YOUR_GOOGLE_API_KEY",
+    folderId: "YOUR_DRIVE_FOLDER_ID"
+  };
+
+  async function uploadResumesToGoogleDrive(resumeFiles) {
+    // This is a placeholder to show where to integrate Google Drive API.
+    // Secure approach:
+    //   1. Your frontend sends a list of URLs / file identifiers to your backend.
+    //   2. Backend (with service account credentials) downloads the files
+    //      and uploads them into the configured Drive folder.
+    //
+    // Do NOT embed your Google account password directly into this code.
+    console.log("Stub: uploadResumesToGoogleDrive called with", resumeFiles);
+  }
+</script>
+</body>
+</html>
